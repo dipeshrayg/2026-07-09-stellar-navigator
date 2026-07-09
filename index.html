@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stellar Navigator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="container">
+    <div id="info-panel" class="hidden">
+      <button id="close-info" aria-label="Close information panel">X</button>
+      <div id="info-content">
+        <h2>Celestial Body Information</h2>
+        <p id="info-text">Select a celestial body to view details.</p>
+      </div>
+    </div>
+    <div id="intro-panel">
+      <h1>Welcome to Stellar Navigator</h1>
+      <p>Explore a procedurally generated galaxy with interactive controls. Rotate, zoom, and select celestial bodies to learn more about them.</p>
+    </div>
+    <canvas id="scene-canvas" aria-hidden="true"></canvas>
+    <button id="info-toggle">Info</button>
+    <button id="reset-button">Reset Galaxy</button>
+    <button id="pause-button">Pause Simulation</button>
+    <button id="help-button">Help</button>
+    <input type="range" id="zoom-range" min="20" max="300" value="100" aria-label="Zoom Slider" />
+    <div id="control-hints" class="hidden">
+      <p><strong>Controls:</strong></p>
+      <ul>
+        <li>Left Mouse Button: Rotate</li>
+        <li>Scroll Wheel: Zoom</li>
+        <li>Click on a celestial body: Show details</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initScene();
+
+      // Display intro panel controls hint
+      const introPanel = document.getElementById('intro-panel');
+      const controlHints = document.getElementById('control-hints');
+      introPanel.style.display = 'flex';
+      controlHints.classList.remove('hidden');
+
+      setTimeout(() => {
+        introPanel.style.display = 'none';
+      }, 5000);
+
+      const helpButton = document.getElementById('help-button');
+      helpButton.addEventListener('click', () => {
+        controlHints.classList.toggle('hidden');
+      });
+    });
+
+    const infoButton = document.getElementById('info-toggle');
+    const infoPanel = document.getElementById('info-panel');
+    const closeInfoButton = document.getElementById('close-info');
+    const resetButton = document.getElementById('reset-button');
+    const pauseButton = document.getElementById('pause-button');
+    const zoomRange = document.getElementById('zoom-range');
+    const infoText = document.getElementById('info-text');
+
+    infoButton.addEventListener('click', () => {
+      infoPanel.classList.toggle('hidden');
+      if (!infoPanel.classList.contains('hidden') && state.selectedBody) {
+        displayInfo(state.selectedBody);
+      }
+    });
+
+    closeInfoButton.addEventListener('click', () => {
+      infoPanel.classList.add('hidden');
+      state.selectedBody = null;
+      infoText.innerHTML = 'Select a celestial body to view details.';
+    });
+
+    resetButton.addEventListener('click', () => {
+      resetGalaxy();
+    });
+
+    pauseButton.addEventListener('click', () => {
+      state.isPaused = !state.isPaused;
+      pauseButton.innerText = state.isPaused ? 'Resume Simulation' : 'Pause Simulation';
+    });
+
+    zoomRange.addEventListener('input', (event) => {
+      updateZoom(event.target.value);
+    });
+
+    canvas.addEventListener('keyup', (event) => {
+      if (event.key === 'Escape') {
+        infoPanel.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
